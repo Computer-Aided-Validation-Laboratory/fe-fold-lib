@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "encoding": "UTF-8",
+  "record_separator": "LF",
+  "field_separator": ",",
+  "header_rows": 1,
+  "index_base": 0,
+  "null_value": "",
+  "tables": {
+    "cases": {
+      "header": [
+        "case_id",
+        "element_type",
+        "basis_id",
+        "node_order_id",
+        "camera_id",
+        "population",
+        "target_family",
+        "observed_family",
+        "classification_method",
+        "classification_status",
+        "sweep",
+        "parent_case_id",
+        "requested_direction",
+        "generation_seed"
+      ],
+      "key": [
+        "case_id"
+      ]
+    },
+    "nodes": {
+      "header": [
+        "case_id",
+        "node_index",
+        "x_m",
+        "y_m",
+        "z_m"
+      ],
+      "key": [
+        "case_id",
+        "node_index"
+      ]
+    },
+    "cameras": {
+      "header": [
+        "camera_id",
+        "model",
+        "width_px",
+        "height_px",
+        "cx_px",
+        "cy_px",
+        "focal_length_m",
+        "pitch_x_m",
+        "pitch_y_m",
+        "r00",
+        "r01",
+        "r02",
+        "r10",
+        "r11",
+        "r12",
+        "r20",
+        "r21",
+        "r22",
+        "tx_m",
+        "ty_m",
+        "tz_m"
+      ],
+      "key": [
+        "camera_id"
+      ]
+    },
+    "samples": {
+      "header": [
+        "case_id",
+        "sample_index",
+        "sample_id",
+        "probe_class",
+        "qx",
+        "qy",
+        "pixel_col",
+        "pixel_row",
+        "subsample_x",
+        "subsample_y",
+        "source_probe_id"
+      ],
+      "key": [
+        "case_id",
+        "sample_index"
+      ]
+    },
+    "case_metrics": {
+      "header": [
+        "case_id",
+        "metric_id",
+        "value",
+        "unit",
+        "method"
+      ],
+      "key": [
+        "case_id",
+        "metric_id"
+      ]
+    },
+    "solvers": {
+      "header": [
+        "solver_id",
+        "name",
+        "version",
+        "source_revision",
+        "configuration_id",
+        "arithmetic",
+        "certification_policy"
+      ],
+      "key": [
+        "solver_id"
+      ]
+    },
+    "solutions": {
+      "header": [
+        "solution_id",
+        "case_id",
+        "sample_index",
+        "solver_id",
+        "status",
+        "certification",
+        "root_count",
+        "nearest_root_index",
+        "issue_code"
+      ],
+      "key": [
+        "solution_id"
+      ]
+    },
+    "roots": {
+      "header": [
+        "solution_id",
+        "root_index",
+        "xi",
+        "eta",
+        "depth_m",
+        "facing",
+        "residual_px",
+        "multiplicity"
+      ],
+      "key": [
+        "solution_id",
+        "root_index"
+      ]
+    },
+    "root_intervals": {
+      "header": [
+        "solution_id",
+        "root_index",
+        "xi_lo_num",
+        "xi_lo_den",
+        "xi_hi_num",
+        "xi_hi_den",
+        "eta_lo_num",
+        "eta_lo_den",
+        "eta_hi_num",
+        "eta_hi_den",
+        "depth_lo_num",
+        "depth_lo_den",
+        "depth_hi_num",
+        "depth_hi_den"
+      ],
+      "key": [
+        "solution_id",
+        "root_index"
+      ]
+    },
+    "reference": {
+      "header": [
+        "case_id",
+        "sample_index",
+        "solution_id",
+        "status",
+        "certification",
+        "root_count",
+        "nearest_root_index",
+        "issue_code"
+      ],
+      "key": [
+        "case_id",
+        "sample_index"
+      ]
+    }
+  }
+}

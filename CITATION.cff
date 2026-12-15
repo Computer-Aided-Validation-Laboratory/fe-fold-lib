@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: If you use this software, cite the software version and the dataset profile.
+title: fe-fold-lib
+type: software
+authors:
+  - name: Computer Aided Validation Laboratory
+version: 0.1.0
+license: GPL-3.0-or-later

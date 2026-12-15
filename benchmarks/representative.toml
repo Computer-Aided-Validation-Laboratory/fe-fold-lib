@@ -1,0 +1,3 @@
+name = "representative"
+cases_per_stratum = 1
+samples_per_case = 40
