@@ -40,21 +40,29 @@ def solution_groups(run):
     return itertools.groupby(join(), key=lambda row: row["case_id"])
 
 
-def compare_roots(left, right):
+def compare_roots(left, right, parent_tol=1e-7, depth_tol=1e-9):
     if left["status"] != "resolved" or right["status"] != "resolved":
         return "unresolved", None, None
     if left["root_count"] != right["root_count"]:
         return "root_count_differs", None, None
     if not left["roots"] and not right["roots"]:
         return "agree", 0, 0
-    values = [np.asarray([[float(root[k]) for k in ("xi", "eta", "depth_m")]
-                         for root in side["roots"]]) for side in (left, right)]
+    values = [
+        np.asarray(
+            [[float(root[k]) for k in ("xi", "eta", "depth_m")]
+             for root in side["roots"]]
+        )
+        for side in (left, right)
+    ]
     offsets = values[0][:, None] - values[1][None, :]
     parent = np.linalg.norm(offsets[:, :, :2], axis=2)
     depth = abs(offsets[:, :, 2])
-    row, col = linear_sum_assignment(np.maximum(parent / 1e-7, depth / 1e-9))
-    parent_error, depth_error = float(parent[row, col].max()), float(depth[row, col].max())
-    if parent_error > 1e-7 or depth_error > 1e-9:
+    row, col = linear_sum_assignment(
+        np.maximum(parent / parent_tol, depth / depth_tol)
+    )
+    parent_error = float(parent[row, col].max())
+    depth_error = float(depth[row, col].max())
+    if parent_error > parent_tol or depth_error > depth_tol:
         return "root_coordinates_differ", parent_error, depth_error
     if col[int(left["nearest_root_index"])] != int(right["nearest_root_index"]):
         return "nearest_differs", parent_error, depth_error
@@ -70,7 +78,7 @@ def adopt_reference(run, out):
     write_csv(out, REFERENCE_HEADER, ([row[name] for name in REFERENCE_HEADER] for row in rows))
 
 
-def compare(primary, secondary, out):
+def compare(primary, secondary, out, parent_tol=1e-7, depth_tol=1e-9):
     """Compare overlapping queries and retain unresolved comparisons."""
     primary_rows = iter(solution_groups(primary))
     primary_case, primary_group = next(primary_rows, (None, ()))
@@ -88,7 +96,9 @@ def compare(primary, secondary, out):
                 left = indexed.get(index)
                 if left is None:
                     continue
-                result, parent_error, depth_error = compare_roots(left, right)
+                result, parent_error, depth_error = compare_roots(
+                    left, right, parent_tol=parent_tol, depth_tol=depth_tol
+                )
                 yield (case_id, index, left["solution_id"], right["solution_id"],
                        left["root_count"], right["root_count"], result, parent_error, depth_error)
             primary_case, primary_group = next(primary_rows, (None, ()))
@@ -111,9 +121,10 @@ def package(dataset, samples, run, out):
     """Stage portable files and their hashes for a maintainer-managed release."""
     if (out / "package.json").exists():
         raise ValueError(f"Package already exists at {out}")
+    geometry_meta = json.loads((dataset / "dataset.json").read_text())
+    geometry_files = ("dataset.json", *geometry_meta["sha256"].keys())
     paths = [
-        (dataset, "geometry", ("dataset.json", "cases.csv", "nodes.csv", "cameras.csv",
-                                "case_metrics.csv", "source_manifest.json")),
+        (dataset, "geometry", geometry_files),
         (samples, "samples", ("dataset.json", "samples.csv.gz")),
         (run, "solutions", ("run.json", "solvers.csv", "solutions.csv.gz", "roots.csv.gz",
                              "root_intervals.csv.gz")),

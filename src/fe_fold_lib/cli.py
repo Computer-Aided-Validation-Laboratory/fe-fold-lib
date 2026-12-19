@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .dataset import import_riley, sample
+from .dataset import default_dataset, import_riley, sample
 from .workflow import solve_cgal, solve_newton, validate
 from .report import adopt_reference, compare, package, topology_table
 
@@ -14,36 +14,59 @@ def main():
     migrate = commands.add_parser("import-riley", help="Export pinned Riley geometry")
     migrate.add_argument("--source", required=True, type=Path)
     migrate.add_argument("--out", required=True, type=Path)
-    probes = commands.add_parser("sample", help="Regenerate full probes from frozen geometry")
-    probes.add_argument("--dataset", required=True, type=Path)
+    bundled = default_dataset()
+    probes = commands.add_parser(
+        "sample", help="Regenerate full probes from frozen geometry"
+    )
+    probes.add_argument("--dataset", default=bundled, type=Path)
     probes.add_argument("--out", required=True, type=Path)
     probes.add_argument("--workers", type=int, default=1)
-    check = commands.add_parser("validate", help="Verify exported geometry and regenerated samples")
-    check.add_argument("--dataset", required=True, type=Path)
+    check = commands.add_parser(
+        "validate", help="Verify exported geometry and regenerated samples"
+    )
+    check.add_argument("--dataset", default=bundled, type=Path)
     check.add_argument("--samples", type=Path)
     solve = commands.add_parser("solve", help="Run a standalone solver")
-    solve.add_argument("--solver", choices=("newton", "cgal", "msolve"), default="newton")
+    solve.add_argument(
+        "--solver", choices=("newton", "cgal", "msolve"), default="newton"
+    )
     solve.add_argument("--workers", type=int, default=1)
-    bench = commands.add_parser("benchmark", help="Time the persistent CGAL worker")
+    bench = commands.add_parser(
+        "benchmark", help="Time the persistent CGAL worker"
+    )
+    bench.add_argument("--workers", type=int, default=1)
+    bench.add_argument("--perf-tag", type=str)
+    bench.add_argument("--perf-version", type=str)
     for run in (solve, bench):
-        run.add_argument("--dataset", required=True, type=Path)
+        run.add_argument("--dataset", default=bundled, type=Path)
         run.add_argument("--samples", required=True, type=Path)
         run.add_argument("--out", required=True, type=Path)
         run.add_argument("--profile", required=True, type=Path)
         run.add_argument("--native", type=Path)
         run.add_argument("--timeout", type=float, default=30)
-    reference = commands.add_parser("reference", help="Adopt a CGAL run as reference")
+    reference = commands.add_parser(
+        "reference", help="Adopt a CGAL run as reference"
+    )
     reference.add_argument("--run", required=True, type=Path)
     reference.add_argument("--out", required=True, type=Path)
-    comparison = commands.add_parser("compare", help="Compare root counts over intersecting solver queries")
+    comparison = commands.add_parser(
+        "compare", help="Compare root counts over intersecting solver queries"
+    )
     comparison.add_argument("--primary", required=True, type=Path)
     comparison.add_argument("--secondary", required=True, type=Path)
     comparison.add_argument("--out", required=True, type=Path)
-    table = commands.add_parser("table", help="Report the catalogue topology inputs")
-    table.add_argument("--dataset", required=True, type=Path)
+    comparison.add_argument("--parent-tol", type=float, default=1e-7)
+    comparison.add_argument("--depth-tol", type=float, default=1e-9)
+    table = commands.add_parser(
+        "table", help="Report the catalogue topology inputs"
+    )
+    table.add_argument("--dataset", default=bundled, type=Path)
     table.add_argument("--format", choices=("latex",), default="latex")
-    archive = commands.add_parser("package", help="Stage a local portable release")
-    for option in ("dataset", "samples", "run", "out"):
+    archive = commands.add_parser(
+        "package", help="Stage a local portable release"
+    )
+    archive.add_argument("--dataset", default=bundled, type=Path)
+    for option in ("samples", "run", "out"):
         archive.add_argument(f"--{option}", required=True, type=Path)
     args = parser.parse_args()
     if getattr(args, "workers", 1) < 1:
@@ -59,17 +82,43 @@ def main():
         elif args.command == "reference":
             adopt_reference(args.run, args.out)
         elif args.command == "compare":
-            compare(args.primary, args.secondary, args.out)
+            compare(
+                args.primary,
+                args.secondary,
+                args.out,
+                parent_tol=args.parent_tol,
+                depth_tol=args.depth_tol,
+            )
         elif args.command == "table":
             print(topology_table(args.dataset))
         elif args.command == "package":
             package(args.dataset, args.samples, args.run, args.out)
         elif args.command == "benchmark" or args.solver == "cgal":
             if not args.native or not args.native.is_file() or args.timeout <= 0:
-                parser.error("CGAL requires an existing --native executable and a positive --timeout")
-            print(solve_cgal(args.dataset, args.samples, args.out, args.profile,
-                             args.native.resolve(), args.timeout, workers=getattr(args, "workers", 1),
-                             benchmark=args.command == "benchmark"))
+                parser.error(
+                    "CGAL requires an existing --native executable "
+                    "and a positive --timeout"
+                )
+            perf_dir = None
+            perf_tag = getattr(args, "perf_tag", None)
+            perf_version = getattr(args, "perf_version", None)
+            if perf_tag and perf_version:
+                perf_dir = Path("out") / f"perf_{perf_tag}_{perf_version}"
+            print(
+                solve_cgal(
+                    args.dataset,
+                    args.samples,
+                    args.out,
+                    args.profile,
+                    args.native.resolve(),
+                    args.timeout,
+                    workers=getattr(args, "workers", 1),
+                    benchmark=(
+                        args.command == "benchmark" or perf_dir is not None
+                    ),
+                    perf_dir=perf_dir,
+                )
+            )
         elif args.solver == "msolve":
             if not args.native or not args.native.is_file() or args.timeout <= 0:
                 parser.error("msolve requires an existing --native executable and a positive --timeout")

@@ -1,7 +1,12 @@
 cmake_minimum_required(VERSION 3.22)
 project(fe_fold_native LANGUAGES CXX)
 
-find_package(CGAL 5.6 EXACT REQUIRED)
+set(CGAL_SUBMODULE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/cgal/Installation")
+if(EXISTS "${CGAL_SUBMODULE_DIR}/CGALConfig.cmake" AND NOT DEFINED CGAL_DIR)
+    set(CGAL_DIR "${CGAL_SUBMODULE_DIR}")
+endif()
+
+find_package(CGAL 5.6 REQUIRED)
 find_library(MPFI_LIBRARY mpfi REQUIRED)
 find_path(MPFI_INCLUDE_DIR mpfi.h REQUIRED)
 

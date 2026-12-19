@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Element fold topologies, random LHS population, production sphere meshes, and planar control used in Case F under a pinhole camera.}
+\label{tab:verif_f_inputs}
+\begin{tabulary}{\textwidth}{llLrr}
+\hline
+Fold topology & Elements & Parameters & Num.\ Cases & Samples/Case \\
+\hline
+Planar & All & Face-on planar reference geometry & 1 & 1,024 \\
+Edge-aligned fold & \texttt{tri6}, \texttt{quad8}, \texttt{quad9} & Overlap $1, 5, 15, 30, 50\%$; gentle/moderate/sharp; front-to-front \& back-to-back; 7 poses & 76 & 1,024 \\
+Corner fold & \texttt{tri6}, \texttt{quad8}, \texttt{quad9} & Same strip sweep & 76 & 1,024 \\
+Oblique fold & \texttt{tri6}, \texttt{quad8}, \texttt{quad9} & Same strip sweep & 76 & 1,024 \\
+Cusp fold & \texttt{tri6}, \texttt{quad8}, \texttt{quad9} & Analytic cubic root scaling and depth stretch & 5 & 1,024 \\
+Centred interior fold & \texttt{tri6}, \texttt{quad8}, \texttt{quad9} & Graph-surface constant; degree 3 for \texttt{quad8}, 4 for \texttt{quad9} & 5 & 1,024 \\
+Off-centre interior fold & \texttt{tri6}, \texttt{quad8}, \texttt{quad9} & Graph-surface constant; degree 3 for \texttt{quad8}, 4 for \texttt{quad9} & 5 & 1,024 \\
+Random LHS & \texttt{tri6}, \texttt{quad8}, \texttt{quad9} & Width $5$--$1000\,\mathrm{px}$, aspect $1$--$5$, depth ratio $2$--$50$, tilt $0^\circ$--$88^\circ$ & 1,000 & 128 \\
+Sphere meshes & \texttt{tri6}, \texttt{quad8}, \texttt{quad9} & Production sphere meshes (200 and 2,000 elements) & 2 & 16,659 \\
+\hline
+\end{tabulary}
+\end{table}

@@ -222,5 +222,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Generated fold datasets
+# Generated fold datasets and outputs
 /datasets/
+/out/

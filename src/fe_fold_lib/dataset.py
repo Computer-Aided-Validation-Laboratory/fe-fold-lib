@@ -1,12 +1,13 @@
 """Frozen Riley catalogue import and deterministic sample generation."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 import csv
 import gzip
 import hashlib
 import importlib.metadata
+import importlib.resources
 import json
 import os
 from pathlib import Path
@@ -20,7 +21,7 @@ from .sampling import enriched_rays, rare_measurements
 
 SOURCE_REVISION = "6365df55cc515e84aa9982bd31359794de4c9887"
 SOURCE_HASH = "07b61b83562ba91a9964fae514cd46629469c4e8e4de04c60e12a7817d36b522"
-PROFILE = "riley-f-regenerated-v1"
+PROFILE = "fe-fold-samples-v1"
 CASE_HEADER = "case_id element_type basis_id node_order_id camera_id population target_family observed_family classification_method classification_status sweep parent_case_id requested_direction generation_seed".split()
 NODE_HEADER = "case_id node_index x_m y_m z_m".split()
 CAMERA_HEADER = "camera_id model width_px height_px cx_px cy_px focal_length_m pitch_x_m pitch_y_m r00 r01 r02 r10 r11 r12 r20 r21 r22 tx_m ty_m tz_m".split()
@@ -66,6 +67,34 @@ def write_csv(path, header, rows):
                 writer.writerows(rows)
 
 
+def write_json_gz(path, data):
+    raw = json.dumps(
+        data, allow_nan=False, separators=(",", ":")
+    ).encode("utf-8")
+    with atomic_file(path) as temporary:
+        with temporary.open("wb") as out:
+            with gzip.GzipFile(
+                filename="", fileobj=out, mode="wb", mtime=0
+            ) as stream:
+                stream.write(raw)
+
+
+def read_sampling_params(dataset):
+    gz_path = dataset / "sampling_params.json.gz"
+    if gz_path.is_file():
+        with gzip.open(gz_path, "rt", encoding="utf-8") as stream:
+            return json.load(stream)
+    json_path = dataset / "sampling_params.json"
+    if json_path.is_file():
+        return json.loads(json_path.read_text(encoding="utf-8"))
+    return None
+
+
+def default_dataset():
+    resource = importlib.resources.files("fe_fold_lib") / "data" / "geometry"
+    return Path(str(resource))
+
+
 def read_manifest(path):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != SOURCE_HASH:
@@ -94,6 +123,7 @@ def import_riley(source, out):
     camera_ids = {}
     case_rows = []
     metric_rows = []
+    sampling_params = {}
     for case in cases:
         case_id = case["case_id"]
         element = case["element_type"]
@@ -106,10 +136,15 @@ def import_riley(source, out):
         camera = camera_fields(case["camera"])
         camera_id = camera_ids.setdefault(camera, f"camera-{len(camera_ids):03d}")
         classification = case["classification"]
-        case_rows.append((case_id, element, element, "riley-native-v1", camera_id,
+        case_rows.append((case_id, element, element, "fe-fold-native-v1", camera_id,
                           case["population"], case["target_family"], case["projected_family"],
                           classification.get("method"), classification.get("status"), case["sweep"],
                           case["parent_case_id"], case["fold_direction"]["requested"], case["generation_seed"]))
+        sampling_params[case_id] = {
+            "generator_parameters": case["generator_parameters"],
+            "ray_generation_seed": case["ray_set"]["generation_seed"],
+            "probe_counts": case["ray_set"]["probe_counts"],
+        }
         for group, names, unit in (
             ("fold_overlap", ("target", "achieved"), "fraction"),
             ("projected_size", ("target_px", "achieved_span_px"), "px"),
@@ -120,18 +155,30 @@ def import_riley(source, out):
                 if evidence.get(name) is not None:
                     metric_rows.append((case_id, f"{group}.{name}", evidence[name], unit,
                                         evidence.get("method") or ("target" if name.startswith("target") else "snapshot")))
-    with atomic_file(out / "source_manifest.json") as temporary:
-        temporary.write_bytes(manifest_path.read_bytes())
     write_csv(out / "cases.csv", CASE_HEADER, case_rows)
     write_csv(out / "nodes.csv", NODE_HEADER, node_rows)
     write_csv(out / "cameras.csv", CAMERA_HEADER, ((key, *camera) for camera, key in camera_ids.items()))
     write_csv(out / "case_metrics.csv", "case_id metric_id value unit method".split(), sorted(metric_rows))
+    write_json_gz(out / "sampling_params.json.gz", sampling_params)
+    files = (
+        "cases.csv",
+        "nodes.csv",
+        "cameras.csv",
+        "case_metrics.csv",
+        "sampling_params.json.gz",
+    )
     write_json(out / "dataset.json", {
-        "schema_version": 1, "release_id": "riley-f-frozen-geometry-v1", "source_revision": SOURCE_REVISION,
-        "source_manifest_sha256": SOURCE_HASH, "master_seed": source_manifest["master_seed"],
-        "counts": {"cases": len(cases), "nodes": len(node_rows), "cameras": len(camera_ids)},
-        "sha256": {name: digest(out / name) for name in
-                   ("source_manifest.json", "cases.csv", "nodes.csv", "cameras.csv", "case_metrics.csv")},
+        "schema_version": 1,
+        "release_id": "fe-fold-geometry-v1",
+        "source_revision": SOURCE_REVISION,
+        "source_manifest_sha256": SOURCE_HASH,
+        "master_seed": source_manifest["master_seed"],
+        "counts": {
+            "cases": len(cases),
+            "nodes": len(node_rows),
+            "cameras": len(camera_ids),
+        },
+        "sha256": {name: digest(out / name) for name in files},
     })
 
 
@@ -177,8 +224,44 @@ def generate_case(task):
     return path, Counter(strategies)
 
 
+def load_sampling_cases(dataset):
+    params = read_sampling_params(dataset)
+    if params is None:
+        manifest = read_manifest(dataset / "source_manifest.json")
+        return sorted(manifest["cases"], key=lambda case: case["case_id"])
+    with (dataset / "cameras.csv").open(newline="", encoding="utf-8") as stream:
+        cameras = {row["camera_id"]: row for row in csv.DictReader(stream)}
+    nodes = defaultdict(list)
+    with (dataset / "nodes.csv").open(newline="", encoding="utf-8") as stream:
+        for row in csv.DictReader(stream):
+            coords = [float(row[f"{axis}_m"]) for axis in "xyz"]
+            nodes[row["case_id"]].append(coords)
+    cases = []
+    with (dataset / "cases.csv").open(newline="", encoding="utf-8") as stream:
+        for row in csv.DictReader(stream):
+            case_id = row["case_id"]
+            camera = cameras[row["camera_id"]]
+            entry = params[case_id]
+            cases.append({
+                "case_id": case_id,
+                "element_type": row["element_type"],
+                "population": row["population"],
+                "nodes": nodes[case_id],
+                "camera": {
+                    "focal": float(camera["focal_length_m"]),
+                    "pitch": float(camera["pitch_x_m"]),
+                },
+                "generator_parameters": entry["generator_parameters"],
+                "ray_set": {
+                    "generation_seed": entry["ray_generation_seed"],
+                    "probe_counts": entry["probe_counts"],
+                },
+            })
+    return sorted(cases, key=lambda case: case["case_id"])
+
+
 def sample(dataset, out, workers):
-    cases = sorted(read_manifest(dataset / "source_manifest.json")["cases"], key=lambda case: case["case_id"])
+    cases = load_sampling_cases(dataset)
     versions = {name: importlib.metadata.version(name) for name in ("numpy", "scipy", "shapely", "contourpy")}
     source_hashes = {name: digest(Path(__file__).with_name(name)) for name in
                      ("dataset.py", "basis.py", "geometry.py", "newton.py", "sampling.py", "settings.py")}

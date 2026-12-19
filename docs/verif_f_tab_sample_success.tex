@@ -1,0 +1,25 @@
+\begin{table*}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Case F sample success rates (\%) by fold topology, element type, and solver mode: single-root (\texttt{singleroot}), fast multi-root (\texttt{multiroot\_fast}), and robust multi-root (\texttt{multiroot\_robust}).}
+\label{tab:verif_f_sample_success}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\hline
+ & \multicolumn{3}{c}{Single-root} & \multicolumn{3}{c}{Multi-root fast} & \multicolumn{3}{c}{Multi-root robust} \\
+Fold topology & \texttt{tri6} & \texttt{quad8} & \texttt{quad9} & \texttt{tri6} & \texttt{quad8} & \texttt{quad9} & \texttt{tri6} & \texttt{quad8} & \texttt{quad9} \\
+\hline
+Planar & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 \\
+Edge-aligned fold & 37.84 & 29.67 & 29.59 & 99.83 & 99.80 & 99.79 & 99.99 & 99.99 & 99.99 \\
+Corner fold & 63.04 & 44.22 & 44.38 & 99.97 & 99.69 & 99.70 & 100.00 & 99.99 & 99.99 \\
+Oblique fold & 37.47 & 30.48 & 30.34 & 99.91 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 \\
+Cusp fold & 65.74 & 63.65 & 64.45 & 99.92 & 99.98 & 100.00 & 100.00 & 100.00 & 100.00 \\
+Centred interior fold & 97.73 & 63.11 & 61.76 & 99.88 & 99.63 & 99.90 & 100.00 & 99.61 & 99.80 \\
+Off-centre interior fold & 72.15 & 56.46 & 55.55 & 99.80 & 99.98 & 99.77 & 100.00 & 99.77 & 99.84 \\
+Random LHS & 96.94 & 97.98 & 97.64 & 99.72 & 99.91 & 99.52 & 99.84 & 99.95 & 99.85 \\
+Sphere meshes & 85.67 & 86.23 & 85.87 & 99.99 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 \\
+\hline
+\textbf{All topologies} & \textbf{66.52} & \textbf{59.82} & \textbf{59.65} & \textbf{99.85} & \textbf{99.87} & \textbf{99.75} & \textbf{99.95} & \textbf{99.97} & \textbf{99.95} \\
+\hline
+\end{tabular}
+\end{table*}

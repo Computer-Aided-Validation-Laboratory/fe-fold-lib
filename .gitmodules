@@ -1,0 +1,6 @@
+[submodule "third_party/msolve"]
+	path = third_party/msolve
+	url = https://github.com/algebraic-solving/msolve.git
+[submodule "third_party/cgal"]
+	path = third_party/cgal
+	url = https://github.com/CGAL/cgal.git

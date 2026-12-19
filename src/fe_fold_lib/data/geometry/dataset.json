@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "release_id": "fe-fold-geometry-v1",
+  "source_revision": "6365df55cc515e84aa9982bd31359794de4c9887",
+  "source_manifest_sha256": "07b61b83562ba91a9964fae514cd46629469c4e8e4de04c60e12a7817d36b522",
+  "master_seed": 20261205,
+  "counts": {
+    "cases": 3734,
+    "nodes": 28619,
+    "cameras": 191
+  },
+  "sha256": {
+    "cases.csv": "322a3e5b6d5441b6541a4c051d56bca1db65f362fa2952ed6bab33aedbbee6a3",
+    "nodes.csv": "9a8f07036019fdb2180a8b2f380be753da59479eacf65638bcb4bd42d749d252",
+    "cameras.csv": "2699d9e89d38e096f4f85b5b1eecf8a3858d48a88d3471d6df825e903cc06115",
+    "case_metrics.csv": "7fbae1dcf463a8c388d11c841f844d26ae892f85285751e1c783b69f266bf392",
+    "sampling_params.json.gz": "779a978ea80fa804ebb57d3a2728d856a11f22ec585ea313fde9fbda9b09d138"
+  }
+}

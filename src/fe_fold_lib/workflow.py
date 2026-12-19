@@ -12,7 +12,13 @@ import tomllib
 import numpy as np
 
 from .basis import reverse_native, swap_order
-from .dataset import SAMPLE_HEADER, digest, write_csv, write_json
+from .dataset import (
+    SAMPLE_HEADER,
+    digest,
+    read_sampling_params,
+    write_csv,
+    write_json,
+)
 from .newton import rays_oracle
 from .polynomial import camera_polynomials, equations
 
@@ -47,21 +53,46 @@ def verify_hashes(directory, hashes):
             raise ValueError(f"Hash mismatch for {directory / name}")
 
 
+def load_generator_parameters(dataset):
+    params = read_sampling_params(dataset)
+    if params is not None:
+        return {
+            case_id: entry["generator_parameters"]
+            for case_id, entry in params.items()
+        }
+    manifest = json.loads((dataset / "source_manifest.json").read_text())
+    return {
+        case["case_id"]: case["generator_parameters"]
+        for case in manifest["cases"]
+    }
+
+
 def validate(dataset, samples=None):
     geometry_meta = json.loads((dataset / "dataset.json").read_text())
     verify_hashes(dataset, geometry_meta["sha256"])
     cases, cameras, nodes = load_geometry(dataset)
-    snapshot = json.loads((dataset / "source_manifest.json").read_text())
-    source_cases = {row["case_id"]: row for row in snapshot["cases"]}
-    if set(cases) != set(nodes) or cases.keys() != source_cases.keys():
-        raise ValueError("Geometry case keys differ from source catalogue")
+    params = read_sampling_params(dataset)
+    manifest_path = dataset / "source_manifest.json"
+    if params is not None:
+        if set(cases) != set(nodes) or set(cases) != set(params):
+            raise ValueError("Geometry case keys differ from sampling params")
+    elif manifest_path.is_file():
+        snapshot = json.loads(manifest_path.read_text())
+        source_cases = {row["case_id"]: row for row in snapshot["cases"]}
+        if set(cases) != set(nodes) or cases.keys() != source_cases.keys():
+            raise ValueError("Geometry case keys differ from source catalogue")
+        for case_id in cases:
+            expected_nodes = [tuple(n) for n in source_cases[case_id]["nodes"]]
+            if nodes[case_id] != expected_nodes:
+                raise ValueError(f"Frozen nodes changed for {case_id}")
+    elif set(cases) != set(nodes):
+        raise ValueError("Geometry case keys differ from nodes table")
     for case_id, case in cases.items():
-        source = source_cases[case_id]
-        if nodes[case_id] != [tuple(node) for node in source["nodes"]]:
-            raise ValueError(f"Frozen nodes changed for {case_id}")
         camera = cameras[case["camera_id"]]
         rotation, offset = camera_input(camera)
-        camera_polynomials(case["element_type"], nodes[case_id], rotation, offset)
+        camera_polynomials(
+            case["element_type"], nodes[case_id], rotation, offset
+        )
     if samples is None:
         return {"cases": len(cases)}
     sample_meta = json.loads((samples / "dataset.json").read_text())
@@ -170,8 +201,7 @@ def solve_newton(dataset, samples, out, profile_path, workers):
         raise ValueError(f"Solver run already exists at {out}")
     cases, cameras, nodes = load_geometry(dataset)
     selected = set(select_cases(cases, profile))
-    manifest = json.loads((dataset / "source_manifest.json").read_text())
-    parameters = {case["case_id"]: case["generator_parameters"] for case in manifest["cases"]}
+    parameters = load_generator_parameters(dataset)
 
     def tasks():
         rows = read_csv(samples / "samples.csv.gz")
@@ -276,7 +306,17 @@ def cgal_case(task):
     return counts
 
 
-def solve_cgal(dataset, samples, out, profile_path, executable, timeout, workers=1, benchmark=False):
+def solve_cgal(
+    dataset,
+    samples,
+    out,
+    profile_path,
+    executable,
+    timeout,
+    workers=1,
+    benchmark=False,
+    perf_dir=None,
+):
     import hashlib
 
     with profile_path.open("rb") as stream:
@@ -340,7 +380,26 @@ def solve_cgal(dataset, samples, out, profile_path, executable, timeout, workers
         f"{axis}_{side}_{part}" for axis in ("xi", "eta", "depth") for side in ("lo", "hi") for part in ("num", "den")
     ]
     write_csv(out / "root_intervals.csv.gz", intervals_header, output_rows("intervals"))
-    if benchmark:
-        write_csv(out / "timings.csv", "case_id sample_index status setup_ns coefficient_ns kernel_ns native_ns transport_ns".split(), output_rows("timings"))
+    if benchmark or perf_dir is not None:
+        timing_header = (
+            "case_id sample_index status setup_ns coefficient_ns "
+            "kernel_ns native_ns transport_ns"
+        ).split()
+        if benchmark:
+            write_csv(out / "timings.csv", timing_header, output_rows("timings"))
+        if perf_dir is not None:
+            timings_gz = perf_dir / "timings.csv.gz"
+            write_csv(timings_gz, timing_header, output_rows("timings"))
+            write_json(
+                perf_dir / "perf.json",
+                dict(
+                    solver_id="cgal-5.6-v1",
+                    run_id=run_id,
+                    workers=workers,
+                    counts=dict(counts),
+                    executable_sha256=config["executable_sha256"],
+                    timings_sha256=digest(timings_gz),
+                ),
+            )
     write_json(out / "run.json", dict(config, counts=dict(counts), run_id=run_id, workers=workers))
     return dict(counts)
