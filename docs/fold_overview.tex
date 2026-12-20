@@ -1,0 +1,237 @@
+\documentclass[11pt, a4paper, oneside, onecolumn]{article}
+\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsfonts,amsthm,bm}
+\usepackage{array, booktabs, tabulary}
+\usepackage{hyperref}
+\usepackage[capitalise]{cleveref}
+\crefname{equation}{equation}{equations}
+\crefname{figure}{figure}{figures}
+\crefname{table}{table}{tables}
+
+\title{Finite Element Fold Library: Fold Topologies and Ray Sampling Methodology}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+%==============================================================================
+\section{Element fold families and catalogue design}
+\label{sec:fold_families}
+
+Consider a surface finite element $e$ with isoparametric geometry map
+$\mathbf{x}_e : \hat{\Omega}_e \to \mathbb{R}^3$,
+\begin{equation}
+\mathbf{x}_e(\boldsymbol{\xi})
+=
+\sum_{i=0}^{n_e-1} N_i^{(e)}(\boldsymbol{\xi})\,\mathbf{x}_i,
+\qquad
+\boldsymbol{\xi} = (\xi,\eta) \in \hat{\Omega}_e,
+\label{eq:isoparametric_map}
+\end{equation}
+where $\boldsymbol{\xi}=(\xi,\eta)$ are the parent coordinates, $n_e$ is the
+number of element nodes, $N_i^{(e)}$ are the standard Lagrange shape functions,
+and $\mathbf{x}_i \in \mathbb{R}^3$ are the nodal coordinates. Under a pinhole
+camera with identity pose, a surface point $\mathbf{x}_e(\boldsymbol{\xi}) =
+[X_c, Y_c, Z_c]^T$ with positive depth $Z_c > 0$ projects to ideal normalised
+image coordinates
+\begin{equation}
+\mathbf{x}_n(\boldsymbol{\xi})
+=
+\begin{bmatrix}
+x_n(\boldsymbol{\xi}) \\
+y_n(\boldsymbol{\xi})
+\end{bmatrix}
+=
+\begin{bmatrix}
+X_c(\boldsymbol{\xi}) / Z_c(\boldsymbol{\xi}) \\
+Y_c(\boldsymbol{\xi}) / Z_c(\boldsymbol{\xi})
+\end{bmatrix}.
+\label{eq:pinhole_projection}
+\end{equation}
+For a target ray $\mathbf{x}_n = (x_n, y_n)$, inverse projection requires
+solving the polynomial residual system
+$\mathbf{R}_e(\boldsymbol{\xi}) = [R_x(\boldsymbol{\xi}), R_y(\boldsymbol{\xi})]^T = \mathbf{0}$
+for all admissible roots $\boldsymbol{\xi} \in \hat{\Omega}_e$ with $Z_c(\boldsymbol{\xi}) > 0$,
+and identifying the root nearest to the camera. Whilst linear elements
+(\texttt{tri3}, \texttt{quad4}) are injective under perspective projection,
+curved quadratic elements (\texttt{tri6}, \texttt{quad8}, \texttt{quad9}) can
+fold over themselves in image space, yielding non-injective projections with
+multiple admissible roots along a single ray.
+
+To systematically test multiple-root classification and recovery algorithms,
+the isolated-element catalogue in \texttt{fe-fold-lib} comprises $3{,}734$
+cases spanning five element types (\texttt{tri3}, \texttt{quad4}, \texttt{tri6},
+\texttt{quad8}, \texttt{quad9}). Each case belongs to one of three populations:
+\begin{itemize}
+    \item \textbf{Planar controls}: one face-on planar reference element per
+    element type ($5$ cases total), providing an injective baseline.
+    \item \textbf{Manufactured fold families (A--F)}: six distinct projection
+    fold topologies constructed for each quadratic element type
+    (\texttt{tri6}, \texttt{quad8}, \texttt{quad9}). Families~A, B, and~C are
+    strip folds---\emph{edge-aligned}, \emph{corner}, and \emph{oblique}---swept
+    across five projected overlap fractions ($1, 5, 15, 30, 50\%$), three
+    curvatures (gentle, moderate, sharp), two fold orientations
+    (\emph{front-to-front} and \emph{back-to-back}), and multiple poses and
+    projected sizes ($76$ cases per family per element type). Families~D, E,
+    and~F capture rarer higher-order singularities: an analytic \emph{cusp}
+    fold (family~D), a \emph{centred interior} fold (family~E), and an
+    \emph{off-centre interior} fold (family~F), with $5$ cases per family per
+    element type.
+    \item \textbf{Random LHS population}: $1{,}000$ randomly generated elements
+    per quadratic element type ($3{,}000$ cases total) drawn via Latin
+    hypercube sampling across projected widths ($5$--$1000\,\mathrm{px}$),
+    aspect ratios ($1$--$5$), depth ratios ($2$--$50$), and tilts
+    ($0^\circ$--$88^\circ$), containing a natural mix of single-root and
+    multi-root projections.
+\end{itemize}
+\Cref{tab:verif_f_inputs} summarises the catalogue inventory (including the
+production sphere meshes used in mesh-level verification alongside the
+isolated-element library).
+
+\input{verif_f_tab_inputs}
+
+For the strip-fold families (A, B, and~C), the $76$ cases per element type are
+organised into four sweeps: a $30$-case \emph{primary} sweep at nominal pose
+and projected span ($256\,\mathrm{px}$), a $27$-case \emph{rotation} sweep
+exercising six non-trivial rigid-body orientations, a $16$-case
+\emph{size/perspective} sweep varying element distance and focal length, and
+$3$ \emph{supplemental} cases. The seven rigid-body poses (\texttt{r0}--\texttt{r6})
+are listed in \Cref{tab:verif_f_poses}.
+
+\input{verif_f_tab_poses}
+
+%==============================================================================
+\section{Ray sampling methodology}
+\label{sec:ray_sampling}
+
+For every isolated-element case $e$, a deterministic set of $B$ target rays
+$\{\mathbf{x}_{n,k}\}_{k=0}^{B-1}$ in ideal normalised image coordinates is
+generated from the frozen element geometry and a deterministic per-case seed
+$s_e$. The sample budget is $B = 1{,}024$ rays for all manufactured and control
+cases, and $B = 128$ rays for randomized LHS cases, yielding
+$734 \times 1{,}024 + 3{,}000 \times 128 = 1{,}135{,}616$ total ray queries
+across the catalogue. When no explicit ray seed is stored for a case, $s_e$ is
+derived deterministically via a SHA-256 hash stream from the element type and
+case identifier so that every run regenerates the exact same ray sequence.
+
+Rather than relying solely on uniform image-space sampling---which undersamples
+narrow self-overlap strips, fold creases, and element boundaries---the budget
+$B$ is partitioned across six targeted probe classes.
+
+\subsection{Facing function and fold localisation}
+\label{subsec:facing_function}
+
+To locate projection folds on $\hat{\Omega}_e$, we evaluate the normalised
+camera-facing indicator
+\begin{equation}
+f(\boldsymbol{\xi})
+=
+\frac{
+    \left(
+        \dfrac{\partial \mathbf{x}_e}{\partial \xi}(\boldsymbol{\xi})
+        \times
+        \dfrac{\partial \mathbf{x}_e}{\partial \eta}(\boldsymbol{\xi})
+    \right)
+    \cdot
+    \mathbf{x}_e(\boldsymbol{\xi})
+}{
+    \left\|
+        \dfrac{\partial \mathbf{x}_e}{\partial \xi}(\boldsymbol{\xi})
+        \times
+        \dfrac{\partial \mathbf{x}_e}{\partial \eta}(\boldsymbol{\xi})
+    \right\|
+    \,
+    \left\|\mathbf{x}_e(\boldsymbol{\xi})\right\|
+},
+\qquad
+\boldsymbol{\xi} \in \hat{\Omega}_e.
+\label{eq:facing_indicator}
+\end{equation}
+Sign changes of $f(\boldsymbol{\xi})$ correspond to silhouette fold curves where
+the projected Jacobian determinant vanishes and the element switches between
+front-facing and back-facing sheets.
+
+\subsection{Probe classes and budget allocation}
+\label{subsec:probe_classes}
+
+For each case, the $B$ rays are constructed in two stages: an initial
+stratified allocation followed by overlap-targeted enrichment for manufactured
+cases.
+
+\begin{enumerate}
+    \item \textbf{Analytic cusp probe (\texttt{analytic\_cusp})}:
+    For family~D (cusp fold) cases, a single ray is placed directly at the
+    origin $\mathbf{x}_n = (0, 0)$, coinciding with the analytic cusp
+    singularity.
+
+    \item \textbf{Near-fold probes (\texttt{near\_fold}, up to $\lfloor B/4 \rfloor$ rays)}:
+    The facing indicator \eqref{eq:facing_indicator} is evaluated on a
+    $17 \times 17$ parent-space lattice over $\hat{\Omega}_e$. Neighbouring
+    lattice pairs $(\boldsymbol{\xi}_a, \boldsymbol{\xi}_b)$ with
+    $f(\boldsymbol{\xi}_a)\,f(\boldsymbol{\xi}_b) < 0$ bracket the fold curve.
+    Up to $\max(3, \lfloor B/16 \rfloor)$ evenly spaced bracketed pairs are
+    refined to a fold root $\boldsymbol{\xi}^* = \boldsymbol{\xi}_a + t^*(\boldsymbol{\xi}_b - \boldsymbol{\xi}_a)$
+    using Brent's method ($f(\boldsymbol{\xi}^*) = 0$). For each root, four
+    offset parent points are generated along the unit bracket direction
+    $\hat{\mathbf{d}} = (\boldsymbol{\xi}_b - \boldsymbol{\xi}_a)/\|\boldsymbol{\xi}_b - \boldsymbol{\xi}_a\|$,
+    \begin{equation}
+    \boldsymbol{\xi} = \boldsymbol{\xi}^* + \delta\,\hat{\mathbf{d}},
+    \qquad
+    \delta \in \{-5\times 10^{-3},\; +5\times 10^{-3},\; -10^{-4},\; +10^{-4}\},
+    \end{equation}
+    retained if $\boldsymbol{\xi} \in \hat{\Omega}_e$ (within tolerance $10^{-7}$),
+    and projected forward via \eqref{eq:pinhole_projection}.
+
+    \item \textbf{Near-edge probes (\texttt{near\_edge}, $\lfloor B/8 \rfloor$ rays)}:
+    Parent points are placed in a narrow interior strip adjacent to each edge
+    of $\hat{\Omega}_e$ (three edges for triangular elements, four for
+    quadrilateral elements). The perpendicular distance $d$ from the edge is
+    drawn log-uniformly on $[10^{-5}, 10^{-2}]$, i.e.\ $d = 10^{u}$ with
+    $u \sim \mathcal{U}(-5, -2)$, and the resulting parent points are projected
+    to $\mathbf{x}_n$. This stresses domain-boundary admission and grazing
+    convergence.
+
+    \item \textbf{Forward interior probes (\texttt{forward}, $\lfloor B/2 \rfloor$ rays)}:
+    Uniform random parent coordinates $\boldsymbol{\xi} \sim \mathcal{U}(\hat{\Omega}_e)$
+    (using reflection across $\xi + \eta = 1$ for triangular domains) are
+    projected forward via \eqref{eq:pinhole_projection}. Every
+    \texttt{forward} ray is guaranteed to have at least one admissible root in
+    $\hat{\Omega}_e$.
+
+    \item \textbf{Projected bounding-box probes (\texttt{projected\_box}, remaining budget)}:
+    The element is evaluated on a fine $33 \times 33$ parent lattice to obtain
+    its projected axis-aligned bounding box
+    $[\mathbf{x}_{n,\min}, \mathbf{x}_{n,\max}]$, which is expanded by a $4\%$
+    margin on each side. The remaining rays needed to reach budget $B$ are
+    drawn uniformly from this expanded box, supplying exterior miss rays as
+    well as additional interior hits.
+
+    \item \textbf{Overlap-targeted enrichment (\texttt{overlap\_targeted}, up to $128$ rays)}:
+    For manufactured cases, the 2D projected self-overlap region
+    $\mathcal{O}_e \subset \mathbb{R}^2$ is constructed explicitly. For
+    strip-fold families (A--C), $\hat{\Omega}_e$ is split along the known
+    \texttt{fold\_axis} at its \texttt{critical\_level} into two subdomains,
+    each boundary is projected at $128$ samples per edge, and $\mathcal{O}_e$
+    is formed as the polygonal intersection of the two projected sheets. For
+    rare families (D--F), $\mathcal{O}_e$ is taken as the union of
+    critical-curve overlap polygons computed from zero-contours of
+    $f(\boldsymbol{\xi})$. Up to $128$ rays are rejection-sampled uniformly
+    inside $\mathcal{O}_e$ and replace an equal number of
+    \texttt{projected\_box} rays, ensuring dense coverage of multi-root
+    overlap regions even when the overlap fraction is as small as $1\%$.
+\end{enumerate}
+
+\subsection{Deterministic checkpointing and verification}
+\label{subsec:checkpointing}
+
+Each case's regenerated rays and probe-class tags are written to a compressed
+per-case checkpoint (\texttt{checkpoints/<case\_id>.json.gz}) tagged with a
+SHA-256 signature over the sampling profile, frozen geometry hash, dependency
+versions, and source-file digests. All $3{,}734$ checkpoints are then merged
+into \texttt{samples.csv.gz}, and every file digest is recorded in
+\texttt{dataset.json} so that downstream solvers (CGAL, msolve, Newton, and
+\texttt{Riley}) operate on bit-for-bit identical ray sets.
+
+\end{document}

@@ -225,3 +225,16 @@ __marimo__/
 # Generated fold datasets and outputs
 /datasets/
 /out/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
