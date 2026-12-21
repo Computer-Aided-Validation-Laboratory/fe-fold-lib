@@ -476,3 +476,60 @@ def generate_lhs_replacement(element, count, seed):
             else:
                 rejected += 1
     return accepted, rejected
+
+
+def generate_three_root_case(element, family, variant_idx, seed):
+    """Generate a valid 3-root cusp/interior case passing world + A0 v2."""
+    rng = np.random.default_rng(seed)
+    uv = NODES[element]
+    ctr = anchor(element)
+    # Vary centre slightly for F (off-centre), keep centred for D/E
+    if family == "F":
+        off_u = float(rng.uniform(-0.06, 0.06))
+        off_v = float(rng.uniform(-0.06, 0.06))
+    else:
+        off_u = 0.0
+        off_v = 0.0
+    u0 = float(ctr[0]) + off_u
+    v0 = float(ctr[1]) + off_v
+    u = uv[:, 0] - u0
+    v = uv[:, 1] - v0
+
+    for attempt in range(50):
+        if element == "tri6":
+            a = float(rng.uniform(0.11, 0.16))
+            b = float(rng.uniform(0.22, 0.34))
+            v_root = float(rng.uniform(0.14, 0.21))
+            z_stretch = float(rng.uniform(9.0, 12.0))
+        else:
+            a = float(rng.uniform(0.45, 0.78))
+            b = float(rng.uniform(0.65, 1.05))
+            v_root = float(rng.uniform(0.18, 0.26))
+            z_stretch = float(rng.uniform(6.0, 9.0))
+        c = a * b * v_root * v_root
+        scale = float(rng.uniform(0.045, 0.055))
+        depth_z = float(rng.uniform(0.28, 0.36))
+        x = scale * (u - a * v * v)
+        y = scale * (b * u * v - c * v)
+        z = depth_z + scale * z_stretch * v
+        nodes = np.column_stack((x, y, z))
+        # Apply a small roll around Z (preserves 3 roots at (0, 0)!)
+        roll = float(rng.uniform(-45.0, 45.0))
+        rot_z = Rotation.from_euler("z", roll, degrees=True).as_matrix()
+        nodes = nodes @ rot_z.T
+        ok, world, screen = _is_valid_v2(element, nodes)
+        if not ok:
+            continue
+        info = {
+            "family": family,
+            "variant_idx": variant_idx,
+            "three_root_ray": [0.0, 0.0],
+            "cusp_uv": [u0, v0],
+            "a": a,
+            "b": b,
+            "c": c,
+            "z_stretch": z_stretch,
+            "roll_deg": roll,
+        }
+        return nodes, info, world, screen
+    return None

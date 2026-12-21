@@ -155,4 +155,10 @@ def package(dataset, samples, run, out):
             with atomic_file(target) as temporary:
                 shutil.copyfile(source, temporary)
             hashes[str(target.relative_to(out))] = digest(target)
+    dataset_readme = repository / "docs" / "README.md"
+    if dataset_readme.is_file():
+        target = out / "README.md"
+        with atomic_file(target) as temporary:
+            shutil.copyfile(dataset_readme, temporary)
+        hashes["README.md"] = digest(target)
     write_json(out / "package.json", dict(schema_version=1, sha256=hashes))

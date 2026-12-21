@@ -1,0 +1,11 @@
+case_id,element_type,family,reason_code,detail
+tri6-B-03-a6.7e-02,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-04-a3.9e-02,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-05-a2.2e-02,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-06-a1.3e-02,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-07-a7.4e-03,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-13-a2.7e-04,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-14-a1.6e-04,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-15-a9.0e-05,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-16-a5.2e-05,tri6,B,world_invalid,auxiliary_plane_inconclusive
+tri6-B-17-a3.0e-05,tri6,B,world_invalid,auxiliary_plane_inconclusive

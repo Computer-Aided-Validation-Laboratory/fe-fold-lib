@@ -28,6 +28,7 @@ from .generators import (
     generate_interior_case,
     generate_lhs_replacement,
     generate_strip_case,
+    generate_three_root_case,
 )
 from .geometry import stream_seed
 from .world_validity import check_a0_midside_screen, check_world_validity
@@ -353,6 +354,40 @@ def build_v2_dataset(out_dir, v1_dir=None):
                 _add_case(
                     row, nodes, info, world, screen, None, None, None, None,
                     f"generated_v2_{fam.lower()}"
+                )
+
+        # Add 5 verified 3-root cases to each of D, E, F per quadratic type
+        for fam in ("D", "E", "F"):
+            for idx in range(5):
+                cid = f"{el}-{fam}-v2-3root-{idx:02d}"
+                seed = stream_seed(f"v2-{fam}-3root", el, idx)
+                res = generate_three_root_case(el, fam, idx, seed)
+                if res is None:
+                    exception_rows.append((
+                        cid, el, "manufactured", fam, "unresolved",
+                        "false", "generation_shortfall_3root", "shortfall"
+                    ))
+                    continue
+                nodes, info, world, screen = res
+                row = {
+                    "case_id": cid,
+                    "element_type": el,
+                    "basis_id": el,
+                    "node_order_id": "fe-fold-native-v1",
+                    "camera_id": "camera-000",
+                    "population": "manufactured",
+                    "target_family": fam,
+                    "observed_family": fam,
+                    "classification_method": "Analytic 3-root Whitney cusp",
+                    "classification_status": "confirmed",
+                    "sweep": "three_root_v2",
+                    "parent_case_id": "",
+                    "requested_direction": "",
+                    "generation_seed": str(seed),
+                }
+                _add_case(
+                    row, nodes, info, world, screen, None, None, None, None,
+                    f"generated_v2_{fam.lower()}_3root"
                 )
 
     # 4. Replace rejected LHS draws to reach 1,000 per quadratic type

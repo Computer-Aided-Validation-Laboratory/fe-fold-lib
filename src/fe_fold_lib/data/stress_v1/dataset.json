@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "release_id": "fe-fold-stress-v1-pilot",
+  "master_seed": 20261205,
+  "aspect_cap": 20.0,
+  "counts": {
+    "cases": 350,
+    "nodes": 2700,
+    "cameras": 1,
+    "exceptions": 10
+  },
+  "sha256": {
+    "cases.csv": "cae2aa952490222b236247d13aaa14c7951d8022267f822482b21f5982cb7ca6",
+    "nodes.csv": "3bcb126d92601b1498044afed9b72dbb7600c31c6b5f5a21c849d0e37a23d4b8",
+    "cameras.csv": "18bedbf745616a7d6088dad3ad68df05219e78aa018bdd8126dbeee9bafb645b",
+    "geometry_audit.csv": "99b87cd6c11bfa1552799b476c34788d78a8e32ceea3fc3db43f3fa30d63a012",
+    "exceptions.csv": "615ebcc5f98ed95fb022b6da8b5cf8d23eea85b9c35d4c1e6cc51920af803b1f",
+    "sampling_params.json.gz": "2720d4ebd9afabc7d722eb740256216bbdc961aa916cda852d869d894d625c23"
+  }
+}

@@ -266,6 +266,11 @@ quad8-D-v2-16,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing 
 quad8-D-v2-17,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,9824500869562440067
 quad8-D-v2-18,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,5946872113996087102
 quad8-D-v2-19,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,18044286812510335882
+quad8-D-v2-3root-00,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,12390140117618816666
+quad8-D-v2-3root-01,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,15570354794535930993
+quad8-D-v2-3root-02,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,2105494410341367357
+quad8-D-v2-3root-03,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,13766341747793572908
+quad8-D-v2-3root-04,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,6123997949936401413
 quad8-E-v2-00,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,7119536203943488702
 quad8-E-v2-01,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,3209045658305064640
 quad8-E-v2-02,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,15939301223181932825
@@ -286,6 +291,11 @@ quad8-E-v2-16,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing 
 quad8-E-v2-17,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,9660999431740989834
 quad8-E-v2-18,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,15071853989723106698
 quad8-E-v2-19,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,15810882428976278493
+quad8-E-v2-3root-00,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,13983497136146120353
+quad8-E-v2-3root-01,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,2995764948518654051
+quad8-E-v2-3root-02,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,11587198626244301916
+quad8-E-v2-3root-03,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,9893211791545307978
+quad8-E-v2-3root-04,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,1407309914350078339
 quad8-F-v2-00,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,4858136044019289644
 quad8-F-v2-01,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,15071060785869348694
 quad8-F-v2-02,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,9557105975949423933
@@ -306,6 +316,11 @@ quad8-F-v2-16,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing 
 quad8-F-v2-17,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,10576917435627780733
 quad8-F-v2-18,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,5502497601135629433
 quad8-F-v2-19,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,14845183369185939052
+quad8-F-v2-3root-00,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,2222289396192638421
+quad8-F-v2-3root-01,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,12060657656727617950
+quad8-F-v2-3root-02,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,3360984871309396503
+quad8-F-v2-3root-03,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,13641127993731508524
+quad8-F-v2-3root-04,quad8,quad8,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,5882920024695482505
 quad8-control,quad8,quad8,fe-fold-native-v1,camera-000,control,,control,Flat control,control,control,,,20261205
 quad8-lhs-v2-0000,quad8,quad8,fe-fold-native-v1,camera-000,randomized,,unknown_or_mixed,Constrained LHS v2,unresolved,lhs_v2,,,6645174446258228144
 quad8-lhs-v2-0001,quad8,quad8,fe-fold-native-v1,camera-000,randomized,,unknown_or_mixed,Constrained LHS v2,unresolved,lhs_v2,,,6645174446258228144
@@ -1573,6 +1588,11 @@ quad9-D-v2-16,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing 
 quad9-D-v2-17,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,17164381064906816448
 quad9-D-v2-18,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,12092512592052885340
 quad9-D-v2-19,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,8090462349564063219
+quad9-D-v2-3root-00,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,9265138263834640305
+quad9-D-v2-3root-01,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,4247784828570581923
+quad9-D-v2-3root-02,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,5389352390651139728
+quad9-D-v2-3root-03,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,14651992967208532279
+quad9-D-v2-3root-04,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,9387624551707436863
 quad9-E-v2-00,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,13510233030828823491
 quad9-E-v2-01,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,439838401666311967
 quad9-E-v2-02,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,2846534074307332058
@@ -1593,6 +1613,11 @@ quad9-E-v2-16,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing 
 quad9-E-v2-17,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,5905125287502277733
 quad9-E-v2-18,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,1398428759733732797
 quad9-E-v2-19,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,7021364611184937052
+quad9-E-v2-3root-00,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,16239255762162271350
+quad9-E-v2-3root-01,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,16823074032520759824
+quad9-E-v2-3root-02,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,16797214055367058882
+quad9-E-v2-3root-03,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,12764699904216782854
+quad9-E-v2-3root-04,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,12509909199007448970
 quad9-F-v2-00,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,13447071970813264018
 quad9-F-v2-01,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,12801182695472942538
 quad9-F-v2-02,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,12606350633214558424
@@ -1613,6 +1638,11 @@ quad9-F-v2-16,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing 
 quad9-F-v2-17,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,14102382902242458265
 quad9-F-v2-18,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,12088186452874811261
 quad9-F-v2-19,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,11602974474479145299
+quad9-F-v2-3root-00,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,1689096461610063744
+quad9-F-v2-3root-01,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,1337748471475063005
+quad9-F-v2-3root-02,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,3388325101989456606
+quad9-F-v2-3root-03,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,9152333658108334386
+quad9-F-v2-3root-04,quad9,quad9,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,4229649775733204636
 quad9-control,quad9,quad9,fe-fold-native-v1,camera-000,control,,control,Flat control,control,control,,,20261205
 quad9-lhs-v2-0000,quad9,quad9,fe-fold-native-v1,camera-000,randomized,,unknown_or_mixed,Constrained LHS v2,unresolved,lhs_v2,,,14879680821609753189
 quad9-lhs-v2-0001,quad9,quad9,fe-fold-native-v1,camera-000,randomized,,unknown_or_mixed,Constrained LHS v2,unresolved,lhs_v2,,,14879680821609753189
@@ -2881,6 +2911,11 @@ tri6-D-v2-16,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cus
 tri6-D-v2-17,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,3636751317972070808
 tri6-D-v2-18,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,6390887478295764554
 tri6-D-v2-19,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Grazing cusp construction,confirmed,expansion_v2,,,14139415543398700299
+tri6-D-v2-3root-00,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,6624520849146101526
+tri6-D-v2-3root-01,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,181168590293681783
+tri6-D-v2-3root-02,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,10194325474906949754
+tri6-D-v2-3root-03,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,6010624138375640601
+tri6-D-v2-3root-04,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,D,D,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,18117212348446090469
 tri6-E-v2-00,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,14146219698632348179
 tri6-E-v2-01,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,16707868929145267086
 tri6-E-v2-02,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,2858956272792504395
@@ -2901,6 +2936,11 @@ tri6-E-v2-16,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing int
 tri6-E-v2-17,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,5694287122262559344
 tri6-E-v2-18,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,6852605841280640049
 tri6-E-v2-19,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Grazing interior fold,confirmed,expansion_v2,,,1683978174310841027
+tri6-E-v2-3root-00,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,12047085067180418213
+tri6-E-v2-3root-01,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,17341747600360401862
+tri6-E-v2-3root-02,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,13776694029175965239
+tri6-E-v2-3root-03,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,3960971640039620923
+tri6-E-v2-3root-04,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,E,E,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,7723201610955994941
 tri6-F-v2-00,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,615847710990158038
 tri6-F-v2-01,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,2888319333922058592
 tri6-F-v2-02,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,12163228610451841293
@@ -2921,6 +2961,11 @@ tri6-F-v2-16,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing int
 tri6-F-v2-17,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,17360721668463508102
 tri6-F-v2-18,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,3671244485913359894
 tri6-F-v2-19,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Grazing interior fold,confirmed,expansion_v2,,,15055477385612892943
+tri6-F-v2-3root-00,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,12649225100199175840
+tri6-F-v2-3root-01,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,16981093486569771782
+tri6-F-v2-3root-02,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,13619287849424074409
+tri6-F-v2-3root-03,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,11308240902508252906
+tri6-F-v2-3root-04,tri6,tri6,fe-fold-native-v1,camera-000,manufactured,F,F,Analytic 3-root Whitney cusp,confirmed,three_root_v2,,,6755543316250322367
 tri6-control,tri6,tri6,fe-fold-native-v1,camera-000,control,,control,Flat control,control,control,,,20261205
 tri6-lhs-v2-0000,tri6,tri6,fe-fold-native-v1,camera-000,randomized,,unknown_or_mixed,Constrained LHS v2,unresolved,lhs_v2,,,17621056369445804796
 tri6-lhs-v2-0001,tri6,tri6,fe-fold-native-v1,camera-000,randomized,,unknown_or_mixed,Constrained LHS v2,unresolved,lhs_v2,,,17621056369445804796

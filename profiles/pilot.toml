@@ -1,0 +1,3 @@
+name = "pilot"
+cases_per_stratum = 2
+samples_per_case = 64

@@ -155,11 +155,22 @@ def targets_v2(element, nodes, info, count, seed):
     margin = 0.04 * (hi - lo)
 
     out = []
-    # Analytic cusp + near-cusp logarithmic probes for family D
-    if info.get("family") == "D":
-        cusp_uv = np.asarray(info.get("cusp_uv", [0.33, 0.33]), dtype=float)
-        cusp_xyz = evaluate(poly, cusp_uv.reshape(1, 2))[0]
-        cusp_q = cusp_xyz[:2] / cusp_xyz[2]
+    # Analytic cusp / high-multiplicity witness + logarithmic probes
+    if (
+        info.get("family") == "D"
+        or "three_root_ray" in info
+        or "four_root_ray" in info
+    ):
+        if "four_root_ray" in info:
+            cusp_q = np.asarray(info["four_root_ray"], dtype=float)
+        elif "three_root_ray" in info:
+            cusp_q = np.asarray(info["three_root_ray"], dtype=float)
+        else:
+            cusp_uv = np.asarray(
+                info.get("cusp_uv", [0.33, 0.33]), dtype=float
+            )
+            cusp_xyz = evaluate(poly, cusp_uv.reshape(1, 2))[0]
+            cusp_q = cusp_xyz[:2] / cusp_xyz[2]
         out.append((cusp_q, "analytic_cusp"))
         span = float(max(hi[0] - lo[0], hi[1] - lo[1], 1e-6))
         for scale in (1e-4, 5e-4, 2e-3, 1e-2):

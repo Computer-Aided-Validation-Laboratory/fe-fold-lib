@@ -2,7 +2,7 @@
 
 import unittest
 
-from fe_fold_lib.reconcile import match_root_sets
+from fe_fold_lib.comproots import match_root_sets
 
 
 class ReconcileTests(unittest.TestCase):

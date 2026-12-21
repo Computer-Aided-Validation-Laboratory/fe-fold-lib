@@ -91,18 +91,25 @@ def read_sampling_params(dataset):
     return None
 
 
-def default_dataset(version="v1"):
-    resource = importlib.resources.files("fe_fold_lib") / "data" / version
+def default_dataset(version="std_v1"):
+    aliases = {"v1": "std_v1", "v2": "std_v2"}
+    name = aliases.get(version, version)
+    resource = importlib.resources.files("fe_fold_lib") / "data" / name
     return Path(str(resource))
 
 
 def resolve_dataset(spec):
-    if isinstance(spec, str) and spec in ("v1", "v2"):
-        return default_dataset(spec)
-    path = Path(spec)
-    if str(path) in ("v1", "v2"):
-        return default_dataset(str(path))
-    return path
+    aliases = {
+        "v1": "std_v1",
+        "v2": "std_v2",
+        "std_v1": "std_v1",
+        "std_v2": "std_v2",
+        "stress_v1": "stress_v1",
+    }
+    key = str(spec)
+    if key in aliases:
+        return default_dataset(aliases[key])
+    return Path(spec)
 
 
 def read_manifest(path):
@@ -290,7 +297,8 @@ def sample(dataset, out, workers):
                      ("dataset.py", "basis.py", "geometry.py", "newton.py", "sampling.py", "settings.py")}
     signature = hashlib.sha256(json.dumps([profile_name, SOURCE_HASH, versions, source_hashes],
                                          sort_keys=True).encode()).hexdigest()
-    checkpoint_dir = out / profile_name / signature[:16] / "checkpoints"
+    tag = dataset.name if dataset.name in ("std_v1", "std_v2", "stress_v1") else profile_name
+    checkpoint_dir = out / f"samples_{tag}" / "checkpoints"
     profile_dir = checkpoint_dir.parent
     totals = Counter()
     checkpoints = {}

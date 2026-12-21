@@ -10,4 +10,4 @@ license = "GPL-3.0-or-later"
 dependencies = ["numpy==2.5.3", "scipy==1.18.1", "shapely==2.2.0", "contourpy==1.4.0"]
 
 [project.scripts]
-fe-fold = "fe_fold_lib.cli:main"
+fefold = "fe_fold_lib.cli:main"
