@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
+import time
 
 from .polynomial import MONOMIALS
 
@@ -159,12 +161,27 @@ def solve_profile(dataset, samples, out, profile_path, executable, timeout, work
             yield (case, nodes[case_id], rotation, offset, executable, timeout,
                    select_samples(list(entries), profile.get("samples_per_case")))
 
+    total_cases = len(selected)
+    completed = 0
+    t_start = time.monotonic()
+    last_log = t_start
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for solutions, roots, intervals in pool.map(_profile_case, tasks()):
             solution_rows.extend(solutions)
             root_rows.extend(roots)
             interval_rows.extend(intervals)
             counts.update(row[4] for row in solutions)
+            completed += 1
+            now = time.monotonic()
+            if completed == total_cases or now - last_log >= 2.0:
+                last_log = now
+                pct = 100.0 * completed / total_cases if total_cases else 100.0
+                print(
+                    f"[msolve] {completed}/{total_cases} cases ({pct:.1f}%) "
+                    f"| {sum(counts.values()):,} rays | {now - t_start:.1f}s",
+                    file=sys.stderr,
+                    flush=True,
+                )
     executable_hash = digest(executable)
     write_csv(out / "solvers.csv", "solver_id name version source_revision configuration_id arithmetic certification_policy".split(),
               [("msolve-cli-v1", "msolve CLI", None, executable_hash, "characteristic-zero-v1",

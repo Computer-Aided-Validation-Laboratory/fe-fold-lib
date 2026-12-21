@@ -55,52 +55,70 @@ All generated outputs go under `./out/`.
 
 ### 1. Generate and validate ray samples
 
+Both `v1` (3,734 cases, 1,135,616 rays) and `v2` (3,923 cases, 1,329,152 rays
+passing world-space embedding and A0 midside displacement limits) are bundled
+under `src/fe_fold_lib/data/`. Select a version with `--dataset v1` or
+`--dataset v2`:
+
 ```sh
-fe-fold sample --out out/samples --workers 8
+# Regenerate v2 geometry from v1 + A0 validity screen (optional; already bundled)
+fe-fold generate-v2
+
+# Generate ray samples for v2 (or pass --dataset v1 for exact v1 replay)
+fe-fold sample --dataset v2 --out out/samples --workers 8
 ```
 
 This prints the versioned sample directory containing `samples.csv.gz` and
 the regenerated checkpoints. Set `SAMPLES` to that directory:
 
 ```sh
-SAMPLES="out/samples/fe-fold-samples-v1/<signature>"
-fe-fold validate --samples "$SAMPLES"
+SAMPLES="out/samples/fe-fold-samples-v2/<signature>"
+fe-fold validate --dataset v2 --samples "$SAMPLES"
 ```
 
 ### 2. Run root finding (CGAL, msolve, Newton)
 
-Run the certified CGAL solver (use `profiles/smoke.toml` for a quick check
-or `profiles/full.toml` for the full 1.13M-ray catalogue):
+Run the certified CGAL solver (use `profiles/smoke.toml` or
+`profiles/pilot_v2.toml` for a quick check, or `profiles/full.toml` for the
+full v1 or v2 catalogue):
 
 ```sh
-fe-fold solve --solver cgal --native build/native/fe-fold-cgal \
-  --samples "$SAMPLES" --profile profiles/full.toml \
-  --out out/cgal-full --workers 8
+fe-fold solve --solver cgal --dataset v2 --native build/native/fe-fold-cgal \
+  --samples "$SAMPLES" --profile profiles/pilot_v2.toml \
+  --out out/cgal-pilot-v2 --workers 8
 ```
 
 To record per-ray native wall-clock timings (`kernel_ns` and `native_ns`) into
 `./out/perf_<TAG>_<VERSION>/`:
 
 ```sh
-fe-fold benchmark --native build/native/fe-fold-cgal \
+fe-fold benchmark --dataset v2 --native build/native/fe-fold-cgal \
   --samples "$SAMPLES" --profile profiles/full.toml \
-  --out out/cgal-full --workers 1 \
+  --out out/cgal-v2-full --workers 1 \
   --perf-tag cgal --perf-version v5.6.3
 ```
 
 Run msolve or the numerical Newton baseline:
 
 ```sh
-fe-fold solve --solver msolve --native build/msolve/bin/msolve \
-  --samples "$SAMPLES" --profile profiles/smoke.toml \
-  --out out/msolve-smoke --workers 8
+fe-fold solve --solver msolve --dataset v2 --native build/msolve/bin/msolve \
+  --samples "$SAMPLES" --profile profiles/pilot_v2.toml \
+  --out out/msolve-pilot-v2 --workers 8
 
-fe-fold solve --solver newton \
+fe-fold solve --solver newton --dataset v2 \
   --samples "$SAMPLES" --profile profiles/smoke.toml \
   --out out/newton-smoke --workers 8
 ```
 
-### 3. Check solver parity and package the release
+### 3. Reconcile solvers, check parity, and package the release
+
+Reconcile CGAL and msolve root sets one-to-one in parent coordinates and
+depth, and generate case-level multiroot admission reports:
+
+```sh
+fe-fold reconcile --primary out/cgal-pilot-v2 --secondary out/msolve-pilot-v2 \
+  --parent-tol 1e-7 --depth-tol 1e-9 --out out/reconcile-pilot-v2
+```
 
 Compare root counts, parent coordinates `(xi, eta)`, depth `depth_m`, and
 nearest-root agreement between two solver runs:
@@ -110,11 +128,11 @@ fe-fold compare --primary out/cgal-full --secondary out/msolve-smoke \
   --parent-tol 1e-7 --depth-tol 1e-9 --out out/compare-cgal-msolve.csv
 ```
 
-Stage a complete, hash-verified portable release in `out/fe-fold-dataset-v1`:
+Stage a complete, hash-verified portable release in `out/fe-fold-dataset-v2`:
 
 ```sh
-fe-fold package --samples "$SAMPLES" --run out/cgal-full \
-  --out out/fe-fold-dataset-v1
+fe-fold package --dataset v2 --samples "$SAMPLES" --run out/cgal-v2-full \
+  --out out/fe-fold-dataset-v2
 ```
 
 CGAL writes exact rational root bounds and certifies a result after
@@ -131,13 +149,10 @@ A packaged release (such as `out/fe-fold-dataset-v1/`) contains three
 hash-verified subdirectories plus `package.json`, `CITATION.cff`,
 `case_conventions.md`, `profiles/`, and `schemas/`:
 
-- **`geometry/`** (also bundled in `src/fe_fold_lib/data/geometry/`):
-  - `cases.csv` — 3,734 element cases across `tri3`, `quad4`, `tri6`, `quad8`, `quad9` (fold families A–F, controls, and randomized elements).
-  - `nodes.csv` — 3D element node coordinates for every case.
-  - `cameras.csv` — Pinhole camera intrinsics and poses.
-  - `case_metrics.csv` — Per-case fold overlap, projected size, and curvature metrics.
-  - `sampling_params.json.gz` — Compact per-case sampling parameters and seeds.
-  - `dataset.json` — Release metadata, counts, and SHA-256 checksums.
+- **`geometry/`** (bundled in `src/fe_fold_lib/data/v1/` and `src/fe_fold_lib/data/v2/`):
+  - `v1`: 3,734 element cases (`tri3`, `quad4`, `tri6`, `quad8`, `quad9`) and 1,135,616 ray queries (`fe-fold-samples-v1`).
+  - `v2`: 3,923 element cases (82 per family A–C, 20 per family D–F, 5 controls, 1,000 LHS per quadratic type) and 1,329,152 ray queries (`fe-fold-samples-v2`), all screened for world-space embedding and A0 midside displacement limits (`element_validity_limits_v2.json`), with `geometry_audit.csv` and `exceptions.csv`.
+  - `cases.csv`, `nodes.csv`, `cameras.csv`, `case_metrics.csv`, `sampling_params.json.gz`, `dataset.json`.
 - **`samples/`**:
   - `samples.csv.gz` — 1,135,616 deterministic ray queries `(qx, qy)` with probe classes.
   - `checkpoints/` & `dataset.json` — Per-case checkpoints and SHA-256 manifest.
@@ -160,8 +175,8 @@ with open("tests/fixtures/samples.csv", newline="", encoding="utf-8") as stream:
 
 ## Repository structure
 
-- `src/fe_fold_lib/` — Standalone Python package providing the `fe-fold` CLI, deterministic ray sampling, polynomial system construction, numerical (Newton) and exact (CGAL / msolve) solver runners, validation, comparison, and release packaging.
-- `src/fe_fold_lib/data/geometry/` — Bundled frozen element geometry CSVs and metadata (`cases.csv`, `nodes.csv`, `cameras.csv`, `case_metrics.csv`, `sampling_params.json.gz`, `dataset.json`).
+- `src/fe_fold_lib/` — Standalone Python package providing the `fe-fold` CLI, world-space & A0 validity screening (`world_validity.py`), v2 geometry generators (`generators.py`, `build_v2.py`), deterministic ray sampling, polynomial system construction, numerical (Newton) and exact (CGAL / msolve) solver runners, reconciliation (`reconcile.py`), validation, comparison, and release packaging.
+- `src/fe_fold_lib/data/` — Bundled frozen element geometry catalogues (`v1/` and `v2/`) and validity limit definitions (`element_validity_limits_v1.json`, `element_validity_limits_v2.json`).
 - `native/` — CMake project for the persistent C++ CGAL exact algebraic solver (`fe-fold-cgal`).
 - `third_party/` — Pinned git submodules for `cgal` (`v5.6.3`) and `msolve` (`v0.9.5`).
 - `scripts/` — Build and maintenance scripts (including `scripts/build_native.sh`).

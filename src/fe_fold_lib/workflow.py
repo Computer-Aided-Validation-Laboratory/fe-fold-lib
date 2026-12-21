@@ -7,6 +7,8 @@ import gzip
 import itertools
 import json
 from pathlib import Path
+import sys
+import time
 import tomllib
 
 import numpy as np
@@ -345,11 +347,34 @@ def solve_cgal(
                        chunks[case_id], run_id, benchmark)
 
     counts = Counter()
+    total_cases = len(selected)
+    completed = 0
+    t_start = time.monotonic()
+    last_log = t_start
+
+    def _log_progress(force=False):
+        nonlocal last_log
+        now = time.monotonic()
+        if not force and now - last_log < 2.0:
+            return
+        last_log = now
+        elapsed = now - t_start
+        pct = 100.0 * completed / total_cases if total_cases else 100.0
+        rays_done = sum(counts.values())
+        print(
+            f"[cgal] {completed}/{total_cases} cases ({pct:.1f}%) "
+            f"| {rays_done:,} rays | {elapsed:.1f}s",
+            file=sys.stderr,
+            flush=True,
+        )
+
     if workers == 1:
         start_cgal_worker(executable, timeout)
         try:
             for task in tasks():
                 counts.update(cgal_case(task))
+                completed += 1
+                _log_progress()
         finally:
             _cgal_worker.close()
     else:
@@ -364,8 +389,13 @@ def solve_cgal(
                     done, pending_tasks = wait(pending_tasks, return_when=FIRST_COMPLETED)
                     for future in done:
                         counts.update(future.result())
+                        completed += 1
+                    _log_progress()
             for future in pending_tasks:
                 counts.update(future.result())
+                completed += 1
+                _log_progress()
+    _log_progress(force=True)
 
     def output_rows(table):
         for chunk in chunks.values():

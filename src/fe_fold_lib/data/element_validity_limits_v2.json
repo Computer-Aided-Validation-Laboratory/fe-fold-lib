@@ -1,0 +1,25 @@
+{
+  "version": "v2",
+  "description": "A0 world-space midside displacement screen (components divided by chord L, q = h/L).",
+  "joint_transverse_cap": 0.15,
+  "elements": {
+    "tri6": {
+      "tangential": 0.20,
+      "inward": {"cap": 0.15, "q_factor": 0.10},
+      "outward": {"cap": 0.15, "q_factor": 0.15},
+      "normal": {"cap": 0.15, "q_factor": 0.10}
+    },
+    "quad8": {
+      "tangential": 0.20,
+      "inward": {"cap": 0.15, "q_factor": 0.20},
+      "outward": {"cap": 0.15, "q_factor": 0.25},
+      "normal": {"cap": 0.15, "q_factor": 0.10}
+    },
+    "quad9": {
+      "tangential": 0.20,
+      "inward": {"cap": 0.15, "q_factor": 0.20},
+      "outward": {"cap": 0.15, "q_factor": 0.25},
+      "normal": {"cap": 0.15, "q_factor": 0.10}
+    }
+  }
+}

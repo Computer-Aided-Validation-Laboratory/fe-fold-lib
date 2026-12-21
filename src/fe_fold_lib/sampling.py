@@ -55,7 +55,7 @@ def projected_contours(element, poly, resolution):
     return curves
 
 
-def enriched_rays(element, nodes, info, rays, strategies, seed):
+def enriched_rays(element, nodes, info, rays, strategies, seed, boundary_samples=128):
     from shapely import contains_xy, from_wkb
     from shapely.ops import unary_union
 
@@ -64,7 +64,9 @@ def enriched_rays(element, nodes, info, rays, strategies, seed):
         critical = info["critical_level"]
         regions = [clip(corners(element), axis, critical, sign) for sign in (-1, 1)]
         poly = polynomial(element, nodes)
-        branches = projected_polygons(lambda uv: evaluate(poly, uv), regions, 128)
+        branches = projected_polygons(
+            lambda uv: evaluate(poly, uv), regions, boundary_samples
+        )
         if branches is None:
             return rays, strategies
         intersection = branches[0].intersection(branches[1])

@@ -1,0 +1,37 @@
+{
+  "schema_version": 2,
+  "release_id": "fe-fold-geometry-v2",
+  "master_seed": 20261205,
+  "counts": {
+    "cases": 3923,
+    "nodes": 30068,
+    "cameras": 191,
+    "exceptions": 2848
+  },
+  "lhs_attrition": {
+    "tri6": {
+      "retained_v1": 190,
+      "generated_v2": 810,
+      "rejected_draws": 0
+    },
+    "quad8": {
+      "retained_v1": 158,
+      "generated_v2": 842,
+      "rejected_draws": 0
+    },
+    "quad9": {
+      "retained_v1": 178,
+      "generated_v2": 822,
+      "rejected_draws": 0
+    }
+  },
+  "sha256": {
+    "cases.csv": "cdc66442b8f25cf6fda6829a68c54910d33f79d210a7e12ce7a796b504481779",
+    "nodes.csv": "e5230cfaa213dc3e7bf8d683188b3bd52fa9fa5f573855ed69f1c3671572ad49",
+    "cameras.csv": "2699d9e89d38e096f4f85b5b1eecf8a3858d48a88d3471d6df825e903cc06115",
+    "case_metrics.csv": "20e181fb07a27a3ac01188741b56fc7cd91843ca472ad8291af5347502fc39c3",
+    "geometry_audit.csv": "38993c21f4de91d0b880c1484ba1c4100936d7f974ffbae303a3b00939cf18e2",
+    "exceptions.csv": "e5618300d85b4f0dc2a4ca7ea98021a4c112546cbb7e663a311985d1b511f8aa",
+    "sampling_params.json.gz": "ea4a221be03b5a1ef947501ef235efe5e8947e5d5c054857ed50b96ce624c4eb"
+  }
+}

@@ -11,9 +11,11 @@ from .polynomial import equations
 
 
 class CgalWorker:
-    def __init__(self, executable, timeout):
+    def __init__(self, executable, timeout, max_queries=2048):
         self.executable = executable
         self.timeout = timeout
+        self.max_queries = max_queries
+        self.queries = 0
         self.process = None
         self.buffer = bytearray()
 
@@ -22,6 +24,7 @@ class CgalWorker:
             self.process.kill()
             self.process.communicate()
             self.process = None
+        self.queries = 0
         self.buffer.clear()
 
     def _line(self, deadline):
@@ -37,8 +40,12 @@ class CgalWorker:
         return line.decode().split()
 
     def solve(self, packet):
+        if self.process is not None and self.queries >= self.max_queries:
+            self.close()
         if self.process is None:
             self.process = subprocess.Popen([self.executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            self.queries = 0
+        self.queries += 1
         deadline = time.monotonic() + self.timeout
         try:
             self.process.stdin.write(packet)

@@ -3,7 +3,9 @@
 import argparse
 from pathlib import Path
 
-from .dataset import default_dataset, import_riley, sample
+from .build_v2 import build_v2_dataset
+from .dataset import default_dataset, import_riley, resolve_dataset, sample
+from .reconcile import reconcile_runs
 from .workflow import solve_cgal, solve_newton, validate
 from .report import adopt_reference, compare, package, topology_table
 
@@ -68,13 +70,42 @@ def main():
     archive.add_argument("--dataset", default=bundled, type=Path)
     for option in ("samples", "run", "out"):
         archive.add_argument(f"--{option}", required=True, type=Path)
+    gen_v2 = commands.add_parser(
+        "generate-v2", help="Generate the v2 catalogue with A0 validity screen"
+    )
+    gen_v2.add_argument("--v1", default=bundled, type=Path)
+    gen_v2.add_argument(
+        "--out", default=default_dataset("v2"), type=Path
+    )
+    rec = commands.add_parser(
+        "reconcile", help="Reconcile CGAL and msolve runs and check admission"
+    )
+    rec.add_argument("--primary", required=True, type=Path)
+    rec.add_argument("--secondary", required=True, type=Path)
+    rec.add_argument("--out", required=True, type=Path)
+    rec.add_argument("--parent-tol", type=float, default=1e-7)
+    rec.add_argument("--depth-tol", type=float, default=1e-9)
     args = parser.parse_args()
+    if getattr(args, "dataset", None) is not None:
+        args.dataset = resolve_dataset(args.dataset)
     if getattr(args, "workers", 1) < 1:
         parser.error("--workers must be positive")
     try:
         if args.command == "import-riley":
             import_riley(args.source, args.out)
             print(args.out)
+        elif args.command == "generate-v2":
+            meta = build_v2_dataset(args.out, args.v1)
+            print(meta["counts"])
+        elif args.command == "reconcile":
+            summary = reconcile_runs(
+                args.primary,
+                args.secondary,
+                args.out,
+                parent_tol=args.parent_tol,
+                depth_tol=args.depth_tol,
+            )
+            print(summary)
         elif args.command == "sample":
             print(sample(args.dataset, args.out, args.workers))
         elif args.command == "validate":

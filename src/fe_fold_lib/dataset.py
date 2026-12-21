@@ -16,12 +16,13 @@ import tempfile
 import numpy as np
 
 from .basis import NODES, swap_order
-from .geometry import stream_seed, targets
+from .geometry import stream_seed, targets, targets_v2
 from .sampling import enriched_rays, rare_measurements
 
 SOURCE_REVISION = "6365df55cc515e84aa9982bd31359794de4c9887"
 SOURCE_HASH = "07b61b83562ba91a9964fae514cd46629469c4e8e4de04c60e12a7817d36b522"
 PROFILE = "fe-fold-samples-v1"
+PROFILE_V2 = "fe-fold-samples-v2"
 CASE_HEADER = "case_id element_type basis_id node_order_id camera_id population target_family observed_family classification_method classification_status sweep parent_case_id requested_direction generation_seed".split()
 NODE_HEADER = "case_id node_index x_m y_m z_m".split()
 CAMERA_HEADER = "camera_id model width_px height_px cx_px cy_px focal_length_m pitch_x_m pitch_y_m r00 r01 r02 r10 r11 r12 r20 r21 r22 tx_m ty_m tz_m".split()
@@ -90,9 +91,18 @@ def read_sampling_params(dataset):
     return None
 
 
-def default_dataset():
-    resource = importlib.resources.files("fe_fold_lib") / "data" / "geometry"
+def default_dataset(version="v1"):
+    resource = importlib.resources.files("fe_fold_lib") / "data" / version
     return Path(str(resource))
+
+
+def resolve_dataset(spec):
+    if isinstance(spec, str) and spec in ("v1", "v2"):
+        return default_dataset(spec)
+    path = Path(spec)
+    if str(path) in ("v1", "v2"):
+        return default_dataset(str(path))
+    return path
 
 
 def read_manifest(path):
@@ -183,7 +193,7 @@ def import_riley(source, out):
 
 
 def generate_case(task):
-    case, checkpoint_dir, signature = task
+    case, checkpoint_dir, signature, is_v2 = task
     case_id = case["case_id"]
     path = checkpoint_dir / f"{case_id}.json.gz"
     if path.exists():
@@ -205,16 +215,22 @@ def generate_case(task):
     seed = case["ray_set"]["generation_seed"]
     if seed is None:
         seed = stream_seed(element, stream_seed(case_id, "target-index"), "rays")
-    points = targets(element, nodes, info, budget, seed)
+    if is_v2:
+        points = targets_v2(element, nodes, info, budget, seed)
+    else:
+        points = targets(element, nodes, info, budget, seed)
     rays = np.asarray([q for q, _ in points])
     strategies = [tag for _, tag in points]
-    if info["family"] in ("D", "E", "F") and "fold_axis" not in info:
+    if not is_v2 and info["family"] in ("D", "E", "F") and "fold_axis" not in info:
         info["overlap_probe_regions"] = rare_measurements(element, nodes, info)[2]
     if case["population"] == "manufactured":
-        rays, strategies = enriched_rays(element, nodes, info, rays, strategies, seed)
+        b_samples = 512 if is_v2 else 128
+        rays, strategies = enriched_rays(
+            element, nodes, info, rays, strategies, seed, boundary_samples=b_samples
+        )
     if len(rays) != budget or not np.isfinite(rays).all():
         raise ValueError(f"Invalid regenerated probes for {case_id}")
-    if info["family"] == "D" and (strategies[0] != "analytic_cusp" or np.any(rays[0])):
+    if not is_v2 and info["family"] == "D" and (strategies[0] != "analytic_cusp" or np.any(rays[0])):
         raise ValueError(f"Missing analytic cusp probe for {case_id}")
     with atomic_file(path) as temporary:
         with temporary.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as stream:
@@ -261,33 +277,41 @@ def load_sampling_cases(dataset):
 
 
 def sample(dataset, out, workers):
+    dataset = resolve_dataset(dataset)
+    meta_path = dataset / "dataset.json"
+    is_v2 = False
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        is_v2 = meta.get("schema_version", 1) >= 2
+    profile_name = PROFILE_V2 if is_v2 else PROFILE
     cases = load_sampling_cases(dataset)
     versions = {name: importlib.metadata.version(name) for name in ("numpy", "scipy", "shapely", "contourpy")}
     source_hashes = {name: digest(Path(__file__).with_name(name)) for name in
                      ("dataset.py", "basis.py", "geometry.py", "newton.py", "sampling.py", "settings.py")}
-    signature = hashlib.sha256(json.dumps([PROFILE, SOURCE_HASH, versions, source_hashes],
+    signature = hashlib.sha256(json.dumps([profile_name, SOURCE_HASH, versions, source_hashes],
                                          sort_keys=True).encode()).hexdigest()
-    checkpoint_dir = out / PROFILE / signature[:16] / "checkpoints"
+    checkpoint_dir = out / profile_name / signature[:16] / "checkpoints"
     profile_dir = checkpoint_dir.parent
     totals = Counter()
     checkpoints = {}
     differences = {}
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        tasks = ((case, checkpoint_dir, signature) for case in cases)
+        tasks = ((case, checkpoint_dir, signature, is_v2) for case in cases)
         for case, (path, counts) in zip(cases, pool.map(generate_case, tasks, chunksize=4), strict=True):
             totals.update(counts)
             checkpoints[case["case_id"]] = {"file": str(path.relative_to(profile_dir)), "sha256": digest(path)}
-            if counts != Counter(case["ray_set"]["probe_counts"]):
+            if not is_v2 and counts != Counter(case["ray_set"]["probe_counts"]):
                 differences[case["case_id"]] = dict(counts)
-    if sum(totals.values()) != 1135616:
-        raise ValueError(f"Expected 1,135,616 regenerated samples, got {sum(totals.values())}")
+    expected_total = sum(128 if c["population"] == "randomized" else 1024 for c in cases)
+    if sum(totals.values()) != expected_total:
+        raise ValueError(f"Expected {expected_total} regenerated samples, got {sum(totals.values())}")
 
     def rows():
         for case_id, checkpoint in checkpoints.items():
             with gzip.open(profile_dir / checkpoint["file"], "rt", encoding="utf-8") as stream:
                 saved = json.load(stream)
             for index, ((qx, qy), tag) in enumerate(zip(saved["rays"], saved["strategies"], strict=True)):
-                yield (case_id, index, f"{PROFILE}:{case_id}:{tag}:{index:04d}", tag, qx, qy, None, None, None, None, None)
+                yield (case_id, index, f"{profile_name}:{case_id}:{tag}:{index:04d}", tag, qx, qy, None, None, None, None, None)
 
     samples = profile_dir / "samples.csv.gz"
     write_csv(samples, SAMPLE_HEADER, rows())

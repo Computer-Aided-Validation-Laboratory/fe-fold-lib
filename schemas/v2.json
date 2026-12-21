@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "release_prefix": "fe-fold-geometry-v2",
+  "samples_profile": "fe-fold-samples-v2",
+  "tables": {
+    "cases.csv": [
+      "case_id", "element_type", "basis_id", "node_order_id", "camera_id",
+      "population", "target_family", "observed_family",
+      "classification_method", "classification_status", "sweep",
+      "parent_case_id", "requested_direction", "generation_seed"
+    ],
+    "nodes.csv": ["case_id", "node_index", "x_m", "y_m", "z_m"],
+    "cameras.csv": [
+      "camera_id", "model", "width_px", "height_px", "cx_px", "cy_px",
+      "focal_length_m", "pitch_x_m", "pitch_y_m",
+      "r00", "r01", "r02", "r10", "r11", "r12", "r20", "r21", "r22",
+      "tx_m", "ty_m", "tz_m"
+    ],
+    "geometry_audit.csv": [
+      "case_id", "element_type", "population", "family", "world_status",
+      "world_method", "js_min", "js_max", "js_ratio", "max_sv_ratio",
+      "a0_passed", "a0_worst_edge", "a0_worst_utilisation", "a0_reason",
+      "warped_corners", "quad9_centre_offset_m", "provenance"
+    ],
+    "exceptions.csv": [
+      "source_case_id", "element_type", "population", "family",
+      "world_status", "a0_passed", "a0_reason", "disposition"
+    ]
+  }
+}
